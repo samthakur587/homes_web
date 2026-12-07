@@ -1,0 +1,20 @@
+:root {
+  --bone: #f2efe9;
+  --bone-deep: #e7e2d8;
+  --ink: #0e0e0e;
+  --ink-soft: #2a2826;
+  --mid: #6e6b66;
+  --cocoa: #5a3a2e;
+  --cocoa-deep: #3f281f;
+  --line-soft: color-mix(in srgb, #0e0e0e 18%, transparent);
+  --white: #f7f6f3;
+  --ease: cubic-bezier(0.77, 0, 0.18, 1);
+  --text-display: clamp(3.5rem, 9.5vw, 8.5rem);
+  --text-section: clamp(2.5rem, 5.5vw, 4.75rem);
+  --text-title: clamp(1.6rem, 2.6vw, 2.25rem);
+  --text-body: clamp(1.0625rem, 1.15vw, 1.2rem);
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+  --section-y: clamp(4.5rem, 9vw, 8.5rem);
+  --header-h: 4.25rem;
+  --max: 1440px;
+}
