@@ -31,7 +31,7 @@ export function ServiceArea() {
   }, []);
 
   return (
-    <section id="service-area" className="border-t border-ink" aria-labelledby="area-title">
+    <section id="service-area" aria-labelledby="area-title">
       <div className="mx-auto grid max-w-[var(--max)] grid-cols-4 gap-8 px-[var(--gutter)] py-[var(--section-y)] md:grid-cols-8 lg:grid-cols-12">
         <div className="col-span-4 lg:col-span-4">
           <p className="label text-mid">
@@ -45,7 +45,7 @@ export function ServiceArea() {
           <p className="label mt-6 text-mid">By appointment.</p>
         </div>
         <div
-          className="col-span-4 border border-ink md:col-span-8 lg:col-span-8"
+          className="col-span-4 border border-[var(--line-soft)] md:col-span-8 lg:col-span-8"
           data-cursor="drag"
           ref={frame}
         >

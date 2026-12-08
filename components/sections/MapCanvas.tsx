@@ -42,7 +42,6 @@ export function MapCanvas() {
         dragRotate: false,
         pitchWithRotate: false,
       });
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
       map.on("load", () => {
         if (!map) return;
         map.addSource("area", {
@@ -55,16 +54,14 @@ export function MapCanvas() {
           source: "area",
           paint: { "fill-color": "#5A3A2E", "fill-opacity": prefersReducedMotion() ? 0.35 : 0 },
         });
-        map.addLayer({
-          id: "area-line",
-          type: "line",
-          source: "area",
-          paint: { "line-color": "#0E0E0E", "line-width": 0.6, "line-opacity": 0.35 },
-        });
         if (prefersReducedMotion()) return;
         const started = performance.now();
         const draw = (now: number) => {
-          if (cancelled || !map?.isStyleLoaded()) return;
+          if (cancelled || !map) return;
+          if (!map.isStyleLoaded()) {
+            frame = requestAnimationFrame(draw);
+            return;
+          }
           const t = Math.min(1, Math.max(0, (now - started) / 900));
           map.setPaintProperty("area-fill", "fill-opacity", (1 - (1 - t) ** 3) * 0.38);
           if (t < 1) frame = requestAnimationFrame(draw);

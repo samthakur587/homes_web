@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
+import { Butterflies } from "@/components/ui/Butterflies";
 import { Cursor } from "@/components/ui/Cursor";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
@@ -98,6 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ProgressBar />
           <Preloader />
           <Cursor />
+          <Butterflies />
           <Nav />
           <div id="content">{children}</div>
           <Footer />

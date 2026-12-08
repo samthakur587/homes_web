@@ -43,7 +43,7 @@ export default async function StoryPage() {
             sizes="(min-width: 1024px) 30vw, 100vw"
           />
         </figure>
-        <div className="col-span-4 border-t border-ink pt-10 lg:col-span-7">
+        <div className="col-span-4 border-t border-[var(--line-soft)] pt-10 lg:col-span-7">
           <h2 className="display text-title">The Founder Speaks..</h2>
           <div className="mt-8 flex max-w-[62ch] flex-col gap-6">
             {story.founder.map((paragraph) => (

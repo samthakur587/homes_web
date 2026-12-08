@@ -3,7 +3,7 @@ import { site } from "@/content/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-ink">
+    <footer className="border-t border-[var(--line-soft)]">
       <div className="mx-auto grid max-w-[var(--max)] gap-10 px-[var(--gutter)] py-12 md:grid-cols-8 lg:grid-cols-12">
         <div className="md:col-span-4 lg:col-span-5">
           <p className="display text-[2rem] leading-none tracking-[-0.04em]">{site.wordmark}</p>

@@ -1,3 +1,7 @@
+# Design language — Quiet field
+
+The current direction follows the pace of a studio site such as Lazy Eight: a near-white ground, small sentences, and the photograph as the large object. Bone stays warm. Cocoa stays the only accent. Copy, prices, and the studio photographs do not change. The BLANC study below is the earlier structural reference. Where it asks for poster-scale type or a hard ink frame, the quiet field wins.
+
 # Design language — Warm Brutalism
 
 The site is English, for Bengaluru, and original. BLANC is a Russian-language clothing shop used only as a private study of spacing, hairlines, type size, and square frames. Its photographs, models, screens, and words are never imported, never deployed, and never reconstructed. `/reference` is gitignored.
@@ -142,7 +146,7 @@ Every home section uses the same chrome:
 ## Image treatment
 
 - Hard crop. `object-fit: cover`. No radius, no shadow, no gradient scrim.
-- A fixed grain overlay (SVG `feTurbulence` tile, or a small repeating PNG) at roughly 12% opacity, `mix-blend-mode: multiply`, `pointer-events: none`. Same tile on every image so the site feels printed, not filtered one photo at a time.
+- A fixed grain overlay, a small repeating PNG, on the hero photograph only, at about 7% opacity, `mix-blend-mode: multiply`, `pointer-events: none`. Gallery and process frames stay clear of grain so the garment stays readable.
 - Gallery and process images: `filter: grayscale(1) contrast(1.05)` at rest. Hover or focus-within animates grayscale to `0` over 0.6s. The frame stays put; only the image’s filter and a `scale(1.03)` on the inner image move. Parent is `overflow: hidden`.
 - Hero photograph stays in colour. It is the garment. A fully grey hero would hide the thing being sold. Grain still applies.
 - Lightbox uses the colour original. No grayscale inside the lightbox.
@@ -152,30 +156,31 @@ Real assets from the live site, to be optimised into `/public` during phase 2: 2
 
 ## Motion
 
-BLANC does not animate. The motion spec below is the brief, tuned so it never fights the poster layout. Animate only `transform`, `opacity`, and `clip-path`. Nothing else. No layout properties, no blur, no filter animation except the gallery grayscale (that one filter is allowed because it is the image treatment; it is disabled when `prefers-reduced-motion: reduce`).
+BLANC does not animate. The motion spec below is the brief, tuned so it never fights the poster layout. Animate only `transform`, `opacity`, and `clip-path`, with two exceptions: a silk highlight drawn in a canvas over the hero photograph, and one butterfly that flies the home page. Nothing else. No layout properties, no blur, no filter animation except the gallery grayscale (that one filter is allowed because it is the image treatment; it is disabled when `prefers-reduced-motion: reduce`).
 
 Easing: `cubic-bezier(0.77, 0, 0.18, 1)`. No overshoot, no bounce. Magnetic pull is capped at 8px.
 
 Durations: 0.15s (state), 0.35s (hover), 0.6s (reveal), 0.9s (curtain).
 
-`prefers-reduced-motion: reduce` disables Lenis, ScrollTrigger pins, the shader, the custom cursor, marquee movement, and count-up. Reveals become a 200ms opacity fade. The page is fully usable with no motion.
+`prefers-reduced-motion: reduce` disables Lenis, ScrollTrigger pins, the silk shader, the butterfly, the custom cursor, marquee movement, and count-up. Reveals become a 200ms opacity fade. The page is fully usable with no motion.
 
 ### Inventory
 
 1. **Preloader.** Wordmark set in display type, lines masked. A mono counter runs 0–100, tied to font and hero image decode, not a fake timer. Then a clip-path curtain (ink, then bone) wipes upward and the hero is already underneath. Plays once per session.
 2. **Hero headline.** Line-by-line mask reveal (`overflow: hidden` on each line, inner span from `translateY(110%)` to `0`).
 3. **Step rail.** `Pickup — Design — Stitch — Deliver`. Mono, with rules between steps. Steps light from mid to ink in sequence after the headline.
-4. **Hero image.** Clip reveal from the bottom, then a slow `translateY` parallax of at most 8% of its height. Optional, and only if phase 3 still feels flat: a lazy fabric-ripple shader on pointer move, with the still image as the fallback and as the reduced-motion state.
+4. **Hero image.** It fills the first screen under the sentence. While it stays there, scroll scales it to 1.08 and drifts it up. Then the page moves on. A silk highlight rides the cloth: bone and cocoa only, drawn after the photograph has painted. The photograph stays the picture. The shader and the drift are removed when reduced motion is set or WebGL is missing.
 5. **Marquee.** `NOW SERVING BENGALURU ◇` in mono, between two hairlines. Base speed is slow. Scroll velocity speeds it up and eases back. Pauses when off-screen. Reduced motion: static, duplicated only as far as the line needs to be readable.
 6. **Process.** The one pinned section. Scroll progress maps to steps 01, 02, 03. The numeral crossfades and slides; it does not spin or bounce. The supporting image swaps with a clip. Copy beside it fades. Unpin and stack the three steps under 768px, and whenever reduced motion is set.
-7. **Gallery.** Staggered fade-and-rise on enter, 0.08s apart, transform only. No scroll-jack. See the plan for why.
+7. **Gallery.** The garments stick under the nav and stack. Each card scales to 0.92 as the next one slides over it. Transform only. It is not a second pin. Reduced motion: a plain column.
 8. **Lightbox.** Shared layout animation from the clicked frame to a full-viewport bone stage. Keyboard: Esc closes, arrows move. Swipe on touch. Focus moves into the dialog and returns to the trigger.
 9. **Pricing.** Rows are hairline-separated. Hover and focus invert the row to ink with bone type. Prices count up once, the first time the table enters, using tabular nums. Reduced motion: final numbers immediately.
 10. **Story quote.** Words in the founder pull-quote shift from mid to ink as they cross a scroll band. The rest of the story is static.
 11. **Buttons.** Label slide-swap on hover. Primary buttons are subtly magnetic on fine pointers (8px max). No magnet on touch.
-12. **Cursor.** A 8px ink dot. Over a linked image it becomes a bone circle reading `VIEW`. Over the gallery rail or map it reads `DRAG` only if that surface actually drags. Over a booking control it reads `BOOK`. Hidden on touch and when reduced motion is set.
+12. **Cursor.** An 8px dot. It never grows a label. Hidden on touch and when reduced motion is set.
 13. **Route change.** A 1px-feel curtain: a bone panel wipes in clip-path, the new page fades. Scroll resets to top. No shared element across routes except the wordmark, which holds its position.
 14. **Scroll progress.** A 2px ink bar at the top of the viewport on the home page. It is `scaleX` on a fixed element, transform-origin left.
+15. **Butterfly.** One, on the home page only. Forewings, hindwings, a body, and antennae. The wings fold around the body. Markings are cream and cocoa. It follows the scroll from the hero photograph to the booking button, and it drifts away from the pointer. It does not take clicks. Hidden under reduced motion and while the menu or lightbox is open.
 
 ## Hover, press, and rest
 

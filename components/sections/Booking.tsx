@@ -36,7 +36,7 @@ export function Booking() {
   }
 
   return (
-    <section id="book" className="border-t border-ink" aria-labelledby="book-title">
+    <section id="book" aria-labelledby="book-title">
       <div className="mx-auto grid max-w-[var(--max)] grid-cols-4 gap-12 px-[var(--gutter)] py-[var(--section-y)] md:grid-cols-8 lg:grid-cols-12">
         <div className="col-span-4 lg:col-span-5">
           <p className="label text-mid">
@@ -93,7 +93,7 @@ export function Booking() {
               </Field>
               <fieldset>
                 <legend className="label text-mid">Product(s) Interested In</legend>
-                <div className="mt-3 border-t border-ink">
+                <div className="mt-3 border-t border-[var(--line-soft)]">
                   {products.map((product) => {
                     const checked = selected.includes(product.id);
                     return (
@@ -167,7 +167,7 @@ function Field({
       <label htmlFor={htmlFor} className="label text-mid">
         {label}
       </label>
-      <div className={cx("mt-2 border-b", error ? "border-cocoa" : "border-ink")}>{children}</div>
+      <div className={cx("mt-2 border-b", error ? "border-cocoa" : "border-[var(--line-soft)]")}>{children}</div>
       {error ? <p className="label mt-2 text-cocoa">{error}</p> : null}
     </div>
   );

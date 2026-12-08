@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import { Lightbox } from "@/components/ui/Lightbox";
 import type { WorkImage, WorkTag } from "@/content/site";
-import { gsap, registerGsap } from "@/lib/animations/gsap";
+import { gsap, registerGsap, ScrollTrigger } from "@/lib/animations/gsap";
 import { cx, prefersReducedMotion } from "@/lib/utils";
 
 const filters: { id: WorkTag; label: string }[] = [
@@ -32,29 +32,39 @@ export function Gallery({
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    const figures = grid.current?.querySelectorAll<HTMLElement>("[data-tile]");
-    if (!figures?.length) return;
+    const cards = grid.current?.querySelectorAll<HTMLElement>("[data-stack]");
+    if (!cards?.length) return;
     registerGsap();
-    const tween = gsap.fromTo(
-      figures,
-      { y: 28, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        stagger: 0.06,
-        ease: "power3.out",
-        scrollTrigger: { trigger: grid.current, start: "top 80%" },
-      },
-    );
+    const ctx = gsap.context(() => {
+      cards.forEach((card, index) => {
+        if (index === cards.length - 1) return;
+        gsap.fromTo(
+          card,
+          { scale: 1 },
+          {
+            scale: 0.92,
+            transformOrigin: "center top",
+            ease: "none",
+            scrollTrigger: {
+              trigger: card,
+              start: "top top+=88",
+              end: "bottom top+=88",
+              scrub: true,
+            },
+          },
+        );
+      });
+    }, grid);
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener("load", refresh);
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      window.removeEventListener("load", refresh);
+      ctx.revert();
     };
   }, [filter, visible.length]);
 
   return (
-    <section id="work" className="border-t border-ink" aria-labelledby="work-title">
+    <section id="work" aria-labelledby="work-title">
       <div className="mx-auto max-w-[var(--max)] px-[var(--gutter)] py-[var(--section-y)]">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -97,32 +107,44 @@ export function Gallery({
           </p>
         ) : (
           <LayoutGroup>
-            <div ref={grid} className="mt-12 grid grid-cols-4 gap-3 md:grid-cols-8 lg:grid-cols-12 lg:gap-5">
+            <div ref={grid} className="mx-auto mt-16 flex max-w-[920px] flex-col">
               {visible.map((image, index) => (
-                <motion.button
+                <div
                   key={image.id}
-                  type="button"
-                  data-tile
-                  data-cursor="view"
-                  aria-label={image.alt}
-                  layoutId={`work-${image.id}`}
                   className={cx(
-                    "frame-media col-span-4 border border-ink text-left md:col-span-4",
-                    image.span,
+                    "work-card sticky top-[var(--header-h)]",
+                    index === visible.length - 1 ? "pb-0" : "pb-[18vh]",
                   )}
-                  onClick={() => setOpen(index)}
+                  style={{ zIndex: index + 1 }}
                 >
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    width={image.width}
-                    height={image.height}
-                    placeholder="blur"
-                    blurDataURL={image.blur}
-                    sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
-                    className="photo aspect-square w-full object-contain"
-                  />
-                </motion.button>
+                  <motion.button
+                    type="button"
+                    data-cursor="view"
+                    aria-label={image.alt}
+                    layoutId={`work-${image.id}`}
+                    className="block w-full bg-bone text-left"
+                    onClick={() => setOpen(index)}
+                  >
+                    <span data-stack className="block origin-top will-change-transform">
+                      <span className="mb-3 flex items-baseline justify-between gap-6">
+                        <span className="text-[0.8rem] leading-snug text-ink">{image.alt}</span>
+                        <span className="label shrink-0 text-mid">{String(index + 1).padStart(2, "0")}</span>
+                      </span>
+                      <span className="frame-media block h-[min(62vh,640px)] border-t border-[var(--line-soft)]">
+                        <Image
+                          src={image.src}
+                          alt=""
+                          width={image.width}
+                          height={image.height}
+                          placeholder="blur"
+                          blurDataURL={image.blur}
+                          sizes="(min-width: 1024px) 920px, 100vw"
+                          className="photo h-full w-full object-contain"
+                        />
+                      </span>
+                    </span>
+                  </motion.button>
+                </div>
               ))}
             </div>
             <Lightbox

@@ -14,7 +14,7 @@ export function StepRail() {
     const items = ref.current?.querySelectorAll<HTMLElement>("[data-rail]");
     if (!items?.length) return;
     registerGsap();
-    gsap.set(items, { opacity: 0.25 });
+    gsap.set(items, { opacity: 0.62 });
     const tween = gsap.to(items, {
       opacity: 1,
       duration: 0.45,

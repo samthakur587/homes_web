@@ -54,9 +54,9 @@ body {
 
 .display {
   font-family: var(--font-sans);
-  font-weight: 560;
-  letter-spacing: -0.045em;
-  line-height: 0.88;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
 }
 
 .text-display {
@@ -98,16 +98,14 @@ html.motion .reveal {
 }
 
 .photo {
-  filter: grayscale(1) contrast(1.05);
   transform: scale(1);
-  transition: filter 0.6s var(--ease), transform 0.6s var(--ease);
+  transition: transform 0.6s var(--ease);
 }
 
 .frame-media:hover .photo,
 .frame-media:focus-visible .photo,
 .frame-media:focus-within .photo {
-  filter: grayscale(0) contrast(1);
-  transform: scale(1.03);
+  transform: scale(1.02);
 }
 
 .frame-media {
@@ -121,13 +119,21 @@ html.motion .reveal {
   }
 }
 
+.hero-hold {
+  height: calc(100svh - var(--header-h) + 70svh);
+}
+
+.hero-screen {
+  height: calc(100svh - var(--header-h));
+}
+
 .grain::after {
   content: "";
   position: absolute;
   inset: 0;
   background-image: url("/grain.png");
   background-size: 128px 128px;
-  opacity: 0.18;
+  opacity: 0;
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -151,7 +157,7 @@ html.motion .reveal {
 
 .rule {
   height: 1px;
-  background: var(--ink);
+  background: var(--line-soft);
   transform-origin: left center;
 }
 
@@ -175,9 +181,23 @@ html.motion .rule-draw {
     transition: none;
   }
 
+  .hero-hold {
+    height: auto;
+  }
+
+  .hero-screen {
+    position: relative;
+  }
+
+  .work-card {
+    position: static;
+  }
+
   .preloader,
   .cursor,
-  .progress-rule {
+  .progress-rule,
+  .silk,
+  .butterflies {
     display: none !important;
   }
 

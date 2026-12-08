@@ -52,7 +52,7 @@ export function Process() {
   }, []);
 
   return (
-    <section id="process" ref={root} className="border-t border-ink" aria-label="Three steps">
+    <section id="process" ref={root} aria-label="Three steps">
       <div className="process-stack px-[var(--gutter)] py-[var(--section-y)] md:hidden">
         <p className="label text-mid">
           <span className="text-cocoa">02</span>
@@ -64,11 +64,11 @@ export function Process() {
         </h2>
         <ol className="mt-10">
           {steps.map((step) => (
-            <li key={step.index} className="border-t border-ink py-8">
+            <li key={step.index} className="border-t border-[var(--line-soft)] py-8">
               <p className="display text-title text-cocoa">{step.index}</p>
               <h3 className="display mt-3 text-title">{step.title}</h3>
               <p className="mt-3 max-w-[36ch] text-ink-soft">{step.line}</p>
-              <div className="frame-media mt-6 border border-ink">
+              <div className="frame-media mt-6">
                 <Image
                   src={step.image.src}
                   alt=""
@@ -109,7 +109,7 @@ export function Process() {
           </div>
           <div className="relative col-span-7 h-[70svh] self-center" data-cursor="view">
             {steps.map((step) => (
-              <div key={step.index} data-frame className="frame-media absolute inset-0 border border-ink">
+              <div key={step.index} data-frame className="frame-media absolute inset-0">
                 <Image
                   src={step.image.src}
                   alt={step.image.alt}

@@ -34,7 +34,7 @@ export function Services({ items = fallbackServices }: { items?: readonly Servic
   }, []);
 
   return (
-    <section id="services" className="border-t border-ink" aria-labelledby="services-title">
+    <section id="services" aria-labelledby="services-title">
       <div className="mx-auto grid max-w-[var(--max)] grid-cols-4 gap-10 px-[var(--gutter)] py-[var(--section-y)] md:grid-cols-8 lg:grid-cols-12">
         <div className="col-span-4 lg:col-span-5">
           <p className="label text-mid">
@@ -45,7 +45,7 @@ export function Services({ items = fallbackServices }: { items?: readonly Servic
           <h2 id="services-title" className="display mt-6 text-section">
             Crafted for every <span className="serif">occasion.</span>
           </h2>
-          <div className="frame-media mt-10 hidden border border-ink lg:block" data-cursor="view">
+          <div className="frame-media mt-10 hidden lg:block" data-cursor="view">
             <Image
               src={serviceImage.src}
               alt="A finished blouse from the studio"

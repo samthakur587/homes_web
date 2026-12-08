@@ -11,9 +11,9 @@ export function Story({
   credit?: string;
 }) {
   return (
-    <section id="story" className="border-t border-ink" aria-labelledby="story-title">
+    <section id="story" aria-labelledby="story-title">
       <div className="mx-auto grid max-w-[var(--max)] grid-cols-4 items-center gap-10 px-[var(--gutter)] py-[var(--section-y)] md:grid-cols-8 lg:grid-cols-12">
-        <figure className="frame-media col-span-4 border border-ink md:col-span-4 lg:col-span-5" data-cursor="view">
+        <figure className="frame-media col-span-4 md:col-span-4 lg:col-span-5" data-cursor="view">
           <Image
             src={storyImage.src}
             alt="Measuring a blouse on a dress form in the studio"

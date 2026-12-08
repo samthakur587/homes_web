@@ -5,7 +5,7 @@ type Price = { name: string; amount: number; prefix: string };
 
 export function Pricing({ rows = fallbackPrices }: { rows?: readonly Price[] }) {
   return (
-    <section id="pricing" className="border-t border-ink" aria-labelledby="pricing-title">
+    <section id="pricing" aria-labelledby="pricing-title">
       <div className="mx-auto max-w-[var(--max)] px-[var(--gutter)] py-[var(--section-y)]">
         <p className="label text-mid">
           <span className="text-cocoa">06</span>
@@ -18,7 +18,7 @@ export function Pricing({ rows = fallbackPrices }: { rows?: readonly Price[] }) 
         <table className="mt-12 w-full border-collapse text-left">
           <caption className="sr-only">Blouse and saree finishing prices in rupees</caption>
           <thead>
-            <tr className="label border-b border-ink text-mid">
+            <tr className="label border-b border-[var(--line-soft)] text-mid">
               <th scope="col" className="py-3 font-medium">
                 Piece
               </th>

@@ -57,9 +57,9 @@ export function Nav() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink bg-bone">
+    <header className="sticky top-0 z-40 bg-bone">
       <div className="mx-auto flex h-[var(--header-h)] max-w-[var(--max)] items-center justify-between px-[var(--gutter)]">
-        <Link href="/" className="display text-[1.35rem] leading-none tracking-[-0.04em]" data-cursor="view">
+        <Link href="/" className="text-[0.95rem] leading-none tracking-[-0.03em]" data-cursor="view">
           {site.wordmark}
         </Link>
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
