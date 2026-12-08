@@ -40,7 +40,7 @@ export function Booking() {
       <div className="mx-auto grid max-w-[var(--max)] grid-cols-4 gap-12 px-[var(--gutter)] py-[var(--section-y)] md:grid-cols-8 lg:grid-cols-12">
         <div className="col-span-4 lg:col-span-5">
           <p className="label text-mid">
-            <span className="text-cocoa">08</span>
+            <span className="text-cocoa">07</span>
             <span className="mx-3">—</span>
             The appointment
           </p>
@@ -56,7 +56,7 @@ export function Booking() {
 
         <div className="col-span-4 lg:col-span-6 lg:col-start-7">
           {result?.ok ? (
-            <div role="status" className="border border-ink p-8">
+            <div role="status" className="border border-[var(--line)] bg-bone-deep/50 p-8">
               <p className="display text-title">
                 {result.outOfArea ? "We may not serve your area yet." : "Pickup requested."}
               </p>
@@ -65,7 +65,7 @@ export function Booking() {
                   ? "Send a note on WhatsApp and we will tell you plainly."
                   : "We will write back to set a time."}
               </p>
-              <a href={site.whatsapp} className="label mt-8 inline-block border-b border-ink pb-1">
+              <a href={site.whatsapp} className="label mt-8 inline-block border-b border-[var(--line)] pb-1">
                 Continue on WhatsApp
               </a>
             </div>

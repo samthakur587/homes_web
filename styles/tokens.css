@@ -1,20 +1,48 @@
 :root {
-  --bone: #f7f6f4;
-  --bone-deep: #eeece8;
-  --ink: #303030;
-  --ink-soft: #4a4844;
+  /* Default: Rich Editorial White & Black */
+  --bone: #ffffff;
+  --bone-deep: #f3f3f1;
+  --ink: #0a0a0a;
+  --ink-soft: #2e2e2e;
+  --mid: #636363;
+  --cocoa: #111111;
+  --cocoa-deep: #000000;
+  --btn-hover: #2d2d2d;
+  --line: rgba(10, 10, 10, 0.16);
+  --line-soft: rgba(10, 10, 10, 0.09);
+  --white: #ffffff;
+  --rack-bar: #1a1a1a;
+  --map-filter: grayscale(1) contrast(1.06);
+  --footer-bg: #0a0a0a;
+  --footer-fg: #f7f7f5;
+  --footer-muted: #9e9e9a;
+  --ease: cubic-bezier(0.77, 0, 0.18, 1);
+  --text-display: clamp(2.6rem, 5.4vw, 5.25rem);
+  --text-section: clamp(2rem, 4.1vw, 3.85rem);
+  --text-title: clamp(1.35rem, 2.1vw, 1.9rem);
+  --text-body: clamp(1rem, 1.08vw, 1.125rem);
+  --gutter: clamp(1.25rem, 3.6vw, 3rem);
+  --section-y: clamp(5.5rem, 10vw, 9.5rem);
+  --header-h: 4.25rem;
+  --max: 1440px;
+}
+
+html[data-theme="cocoa"] {
+  /* Warm Atelier Bone & Cocoa */
+  --bone: #f2efe9;
+  --bone-deep: #e7e2d8;
+  --ink: #0e0e0e;
+  --ink-soft: #2a2826;
   --mid: #6e6b66;
   --cocoa: #5a3a2e;
   --cocoa-deep: #3f281f;
-  --line-soft: color-mix(in srgb, #303030 14%, transparent);
+  --btn-hover: #5a3a2e;
+  --line: color-mix(in srgb, #5a3a2e 20%, transparent);
+  --line-soft: color-mix(in srgb, #5a3a2e 11%, transparent);
   --white: #f7f6f4;
-  --ease: cubic-bezier(0.77, 0, 0.18, 1);
-  --text-display: clamp(1.5rem, 2.4vw, 2.05rem);
-  --text-section: clamp(1.2rem, 1.7vw, 1.55rem);
-  --text-title: clamp(1.02rem, 1.2vw, 1.15rem);
-  --text-body: 1rem;
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --section-y: clamp(6rem, 12vw, 10rem);
-  --header-h: 4.25rem;
-  --max: 1440px;
+  --rack-bar: #7a5a44;
+  --map-filter: sepia(0.12) contrast(1.03);
+  --footer-bg: #f2efe9;
+  --footer-fg: #0e0e0e;
+  --footer-muted: #6e6b66;
 }

@@ -34,6 +34,19 @@ export const heroImage: Picture = picture.hero;
 export const storyImage: Picture = picture.story;
 export const serviceImage: Picture = picture.service;
 
+export const atelierImages = {
+  classic: picture.atelierClassic as Picture,
+  handwork: picture.atelierHandwork as Picture,
+  saree: picture.atelierSaree as Picture,
+  fabric: picture.atelierFabric as Picture,
+} as const;
+
+export const storyImages = {
+  home: picture.storyHome as Picture,
+  studio: picture.story as Picture,
+  paris: picture.storyParis as Picture,
+} as const;
+
 export type WorkTag = "blouse" | "handwork" | "saree";
 
 const alts = [

@@ -1,0 +1,35 @@
+---
+description: Brutalist-minimal fashion direction, single hero motion budget, and mid-range mobile performance with static and reduced-motion fallbacks
+alwaysApply: true
+---
+
+# Brutalist-Minimal Fashion & Motion Budget
+
+## Visual Direction
+
+- **Large type, generous whitespace**: Lead with display-scale typography (`--text-display`, `--text-section`) and intentional empty ground. If a section feels crowded, remove an element before shrinking type.
+- **Restrained palette**: Use only the tokens in `styles/tokens.css` (`--bone`, `--ink`, `--mid`, and `--cocoa` as the sole accent). Zero border-radius, zero shadows, zero gradients.
+
+## Motion & Performance Budget
+
+- **One animated hero effect per screen**: Allow at most one focal animated hero effect per screen. Do not layer competing shaders, parallax effects, and continuous loops in the same viewport.
+- **Smooth on mid-range phones**: Animate GPU-composited properties only (`transform`, `opacity`, `clip-path`). Avoid layout thrashing, cap canvas/WebGL DPR, and pause off-screen effects.
+- **Static fallback required**: Every JS, canvas, or WebGL hero effect must ship with a composed static fallback (SSR markup / `next/image`) for low-end devices, unsupported GPUs, or failed loads.
+- **Reduced motion support**: Honor `prefers-reduced-motion: reduce` in both CSS and JS—turn off shaders, continuous loops, pins, smooth scroll, and custom cursors, falling back to the static state or a short opacity fade.
+
+## Example
+
+```tsx
+// ❌ BAD — stacked hero animations, no static fallback, ignores reduced motion
+<Hero>
+  <WebGLFabricShader />
+  <FloatingOverlay />
+  <ContinuousParallaxTitle />
+</Hero>
+
+// ✅ GOOD — single hero effect, SSR static fallback, reduced-motion guard
+<Hero>
+  <HeroImage priority />
+  {!prefersReducedMotion && supportsWebGL && <SingleHeroEffect />}
+</Hero>
+```

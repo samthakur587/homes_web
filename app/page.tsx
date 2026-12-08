@@ -17,12 +17,12 @@ export default async function HomePage() {
       <Hero />
       <Marquee />
       <Process />
-      <ServiceArea />
       <Gallery images={content.work} />
       <Services items={content.services} />
       <Pricing rows={content.prices} />
       <Story line={content.storyLine} credit={content.founder} />
       <Booking />
+      <ServiceArea />
     </main>
   );
 }

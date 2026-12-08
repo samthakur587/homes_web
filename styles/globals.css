@@ -28,6 +28,7 @@ body {
   font-size: var(--text-body);
   line-height: 1.5;
   text-rendering: optimizeLegibility;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 ::selection {
@@ -54,9 +55,9 @@ body {
 
 .display {
   font-family: var(--font-sans);
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
 }
 
 .text-display {
@@ -75,7 +76,7 @@ body {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .label {
@@ -98,33 +99,35 @@ html.motion .reveal {
 }
 
 .photo {
+  filter: grayscale(1) contrast(1.04);
   transform: scale(1);
-  transition: transform 0.6s var(--ease);
+  transition:
+    transform 0.6s var(--ease),
+    filter 0.6s var(--ease);
 }
 
 .frame-media:hover .photo,
 .frame-media:focus-visible .photo,
 .frame-media:focus-within .photo {
-  transform: scale(1.02);
-}
-
-.frame-media {
-  overflow: hidden;
-  background: var(--white);
+  filter: grayscale(0) contrast(1);
+  transform: scale(1.03);
 }
 
 @layer components {
   .frame-media {
     position: relative;
+    overflow: hidden;
+    background: var(--bone-deep);
   }
 }
 
 .hero-hold {
-  height: calc(100svh - var(--header-h) + 70svh);
+  height: calc(100svh - var(--header-h));
+  min-height: 540px;
 }
 
 .hero-screen {
-  height: calc(100svh - var(--header-h));
+  height: 100%;
 }
 
 .grain::after {
@@ -133,7 +136,7 @@ html.motion .reveal {
   inset: 0;
   background-image: url("/grain.png");
   background-size: 128px 128px;
-  opacity: 0;
+  opacity: 0.06;
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -165,7 +168,72 @@ html.motion .rule-draw {
   transform: scaleX(0);
 }
 
+.maplibregl-ctrl-group {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: 1px solid var(--line) !important;
+  background: var(--bone) !important;
+}
+
+.maplibregl-ctrl-group button {
+  border-radius: 0 !important;
+  width: 36px !important;
+  height: 36px !important;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--line-soft) !important;
+}
+
+.maplibregl-ctrl-attrib {
+  border-radius: 0 !important;
+  background: rgba(242, 239, 233, 0.9) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+}
+
+@keyframes wa-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes wa-pulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+
+.wa-glyph {
+  animation: wa-float 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.wa-pulse {
+  animation: wa-pulse 2.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .wa-glyph,
+  .wa-pulse {
+    animation: none !important;
+  }
+
+  .wa-pulse {
+    display: none !important;
+  }
   html.motion .motion-line,
   html.motion .reveal,
   html.motion .rule-draw {
@@ -175,14 +243,15 @@ html.motion .rule-draw {
 
   .photo,
   .frame-media:hover .photo,
-  .frame-media:focus-visible .photo {
+  .frame-media:focus-visible .photo,
+  .frame-media:focus-within .photo {
     filter: none;
     transform: none;
     transition: none;
   }
 
   .hero-hold {
-    height: auto;
+    height: calc(100svh - var(--header-h));
   }
 
   .hero-screen {
@@ -209,5 +278,9 @@ html.motion .rule-draw {
 @media (hover: none) {
   .cursor {
     display: none !important;
+  }
+
+  .photo {
+    filter: none;
   }
 }

@@ -32,8 +32,8 @@ export function Button({
   }
 
   const className = cx(
-    "group relative inline-grid h-12 min-w-40 place-items-center overflow-hidden border border-ink bg-ink px-6 text-bone",
-    "transition-colors duration-300 hover:border-cocoa hover:bg-cocoa",
+    "group relative inline-grid h-12 min-w-40 place-items-center overflow-hidden bg-ink px-6 text-bone",
+    "transition-colors duration-300 hover:bg-[var(--btn-hover)]",
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cocoa",
   );
 

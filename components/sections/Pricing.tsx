@@ -8,7 +8,7 @@ export function Pricing({ rows = fallbackPrices }: { rows?: readonly Price[] }) 
     <section id="pricing" aria-labelledby="pricing-title">
       <div className="mx-auto max-w-[var(--max)] px-[var(--gutter)] py-[var(--section-y)]">
         <p className="label text-mid">
-          <span className="text-cocoa">06</span>
+          <span className="text-cocoa">05</span>
           <span className="mx-3">—</span>
           The prices
         </p>

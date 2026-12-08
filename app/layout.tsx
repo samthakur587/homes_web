@@ -65,7 +65,7 @@ const jsonLd = {
   url: site.url,
   telephone: "+91-9606839718",
   email: site.email,
-  image: `${site.url}/images/hero.webp`,
+  image: `${site.url}/images/hero-silk.webp`,
   description: site.description,
   priceRange: site.priceRange,
   address: {
@@ -84,10 +84,17 @@ const jsonLd = {
   sameAs: [site.instagram],
 };
 
+const themeBootScript = `try{if(localStorage.getItem('cch_theme')==='cocoa'){document.documentElement.dataset.theme='cocoa';}}catch{}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${instrument.variable} ${plex.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${instrument.variable} ${plex.variable}`}
+    >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-bone focus:px-3 focus:py-2"

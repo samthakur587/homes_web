@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { site } from "@/content/site";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { startScroll, stopScroll } from "@/lib/animations/lenis";
 import { cx } from "@/lib/utils";
 
@@ -59,8 +60,13 @@ export function Nav() {
   return (
     <header className="sticky top-0 z-40 bg-bone">
       <div className="mx-auto flex h-[var(--header-h)] max-w-[var(--max)] items-center justify-between px-[var(--gutter)]">
-        <Link href="/" className="text-[0.95rem] leading-none tracking-[-0.03em]" data-cursor="view">
-          {site.wordmark}
+        <Link
+          href="/"
+          aria-label="cocoa comes home"
+          className="inline-flex items-center"
+          data-cursor="view"
+        >
+          <BrandLogo size="md" />
         </Link>
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
           {links.map((link) => {
@@ -77,17 +83,21 @@ export function Nav() {
               </Link>
             );
           })}
+          <ThemeToggle />
         </nav>
-        <button
-          ref={button}
-          type="button"
-          className="label md:hidden"
-          aria-expanded={open}
-          aria-controls="site-menu"
-          onClick={() => setOpenPath(pathname)}
-        >
-          Menu
-        </button>
+        <div className="flex items-center gap-4 md:hidden">
+          <ThemeToggle />
+          <button
+            ref={button}
+            type="button"
+            className="label"
+            aria-expanded={open}
+            aria-controls="site-menu"
+            onClick={() => setOpenPath(pathname)}
+          >
+            Menu
+          </button>
+        </div>
       </div>
       {open ? (
         <div
@@ -98,9 +108,9 @@ export function Nav() {
           aria-labelledby={titleId}
           className="fixed inset-0 z-50 flex flex-col bg-bone md:hidden"
         >
-          <div className="flex h-[var(--header-h)] items-center justify-between border-b border-ink px-[var(--gutter)]">
-            <p id={titleId} className="display text-[1.35rem] leading-none">
-              {site.wordmark}
+          <div className="flex h-[var(--header-h)] items-center justify-between border-b border-[var(--line-soft)] px-[var(--gutter)]">
+            <p id={titleId} className="inline-flex items-center">
+              <BrandLogo size="sm" />
             </p>
             <button type="button" className="label" onClick={() => setOpenPath(null)}>
               Close
@@ -111,7 +121,7 @@ export function Nav() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="display flex items-end justify-between border-b border-ink px-[var(--gutter)] py-8 text-section"
+                className="display flex items-end justify-between border-b border-[var(--line-soft)] px-[var(--gutter)] py-8 text-section"
                 onClick={() => setOpenPath(null)}
               >
                 <span>{link.label}</span>
