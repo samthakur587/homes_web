@@ -33,6 +33,13 @@ export function Booking() {
   async function onSubmit(values: BookingInput) {
     const response = await bookPickup(values);
     setResult(response);
+    if (response.ok) {
+      try {
+        window.sessionStorage.setItem("cch_booking_submitted", "1");
+      } catch {
+        // Ignore storage failures in private browsing
+      }
+    }
   }
 
   return (

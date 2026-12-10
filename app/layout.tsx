@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Instrument_Serif, Inter_Tight } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
+import { BookingPopup } from "@/components/ui/BookingPopup";
 import { Butterflies } from "@/components/ui/Butterflies";
-import { Cursor } from "@/components/ui/Cursor";
+import { ConsentAwareTelemetry, CookieConsent } from "@/components/ui/CookieConsent";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { Preloader } from "@/components/sections/Preloader";
@@ -105,19 +104,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll>
           <ProgressBar />
           <Preloader />
-          <Cursor />
           <Butterflies />
           <Nav />
           <div id="content">{children}</div>
           <Footer />
+          <BookingPopup />
+          <CookieConsent />
           <WhatsAppButton />
         </SmoothScroll>
-        {process.env.VERCEL ? (
-          <>
-            <Analytics />
-            <SpeedInsights />
-          </>
-        ) : null}
+        {process.env.VERCEL ? <ConsentAwareTelemetry /> : null}
       </body>
     </html>
   );

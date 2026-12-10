@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, useSpring } from "motion/react";
 import { prices, site, type WorkImage } from "@/content/site";
 import { cx } from "@/lib/utils";
 
@@ -18,6 +18,20 @@ function getReducedMotionSnapshot() {
 }
 
 function getReducedMotionServerSnapshot() {
+  return false;
+}
+
+function subscribeIsMobile(cb: () => void) {
+  const mq = window.matchMedia("(max-width: 767px)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+
+function getIsMobileSnapshot() {
+  return window.matchMedia("(max-width: 767px)").matches;
+}
+
+function getIsMobileServerSnapshot() {
   return false;
 }
 
@@ -180,15 +194,44 @@ export function WardrobeRack({ images }: { images: WorkImage[] }) {
   const [inspectOpen, setInspectOpen] = useState(false);
   const [inspectBack, setInspectBack] = useState(false);
   const [selectedTier, setSelectedTier] = useState<0 | 1 | 2>(1);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const reduced = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
     getReducedMotionServerSnapshot,
   );
+  const isMobile = useSyncExternalStore(
+    subscribeIsMobile,
+    getIsMobileSnapshot,
+    getIsMobileServerSnapshot,
+  );
+
+  // GPU-composited motion values (zero React re-renders during drag or inspect tilt)
+  const dragX = useMotionValue(0);
+  const tiltRxRaw = useMotionValue(0);
+  const tiltRyRaw = useMotionValue(0);
+  const tiltRx = useSpring(tiltRxRaw, { stiffness: 180, damping: 24, mass: 0.7 });
+  const tiltRy = useSpring(tiltRyRaw, { stiffness: 180, damping: 24, mass: 0.7 });
 
   const stageRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef({ active: false, startX: 0, moved: false });
+  const dragRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    lastX: number;
+    startTime: number;
+    axis: "none" | "x" | "y";
+    moved: boolean;
+  }>({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    startTime: 0,
+    axis: "none",
+    moved: false,
+  });
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
 
@@ -269,6 +312,58 @@ export function WardrobeRack({ images }: { images: WorkImage[] }) {
     window.requestAnimationFrame(() => openerRef.current?.focus());
   }, []);
 
+  // Pre-decode rack front & back cutouts lazily in the background so phone swipes & flips never hang on image decode
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || allPieces.length === 0) return;
+
+    let cancelled = false;
+    let warmed = false;
+
+    const warmDecode = () => {
+      if (warmed || cancelled) return;
+      warmed = true;
+      const srcs: string[] = [];
+      for (const p of allPieces) {
+        srcs.push(p.frontSrc);
+        if (p.backSrc) srcs.push(p.backSrc);
+      }
+      // Stagger decode gently in small batches so initial page paint stays untouched
+      let i = 0;
+      const nextBatch = () => {
+        if (cancelled || i >= srcs.length) return;
+        const batch = srcs.slice(i, i + 4);
+        i += 4;
+        batch.forEach((src) => {
+          const img = new window.Image();
+          img.decoding = "async";
+          img.src = src;
+          img.decode?.().catch(() => {});
+        });
+        if (i < srcs.length) {
+          window.setTimeout(nextBatch, 140);
+        }
+      };
+      nextBatch();
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          warmDecode();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "420px 0px" },
+    );
+    observer.observe(el);
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [allPieces]);
+
   // Lock body scroll & keyboard navigation when Inspector modal is open
   useEffect(() => {
     if (!inspectOpen) return;
@@ -295,28 +390,107 @@ export function WardrobeRack({ images }: { images: WorkImage[] }) {
     };
   }, [closeInspector, inspectOpen, stepPiece]);
 
-  // Pointer drag / touch swipe along the clothing rack
+  // Smooth horizontal drag / touch swipe along the clothing rack with axis lock + real-time thumb follow
+  const resetDragX = useCallback(() => {
+    animate(dragX, 0, {
+      type: "spring",
+      stiffness: 320,
+      damping: 30,
+      mass: 0.7,
+    });
+  }, [dragX]);
+
   const onStagePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    dragRef.current = { active: true, startX: event.clientX, moved: false };
+    dragRef.current = {
+      active: true,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      startTime: performance.now(),
+      axis: "none",
+      moved: false,
+    };
   };
 
   const onStagePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
     if (!d.active) return;
+
     const dx = event.clientX - d.startX;
-    if (Math.abs(dx) >= 48) {
-      d.moved = true;
+    const dy = event.clientY - d.startY;
+
+    // Lock intent axis cleanly so vertical page scrolling on phones never fights horizontal rack swipes
+    if (d.axis === "none") {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.1) {
+        d.axis = "y";
+        d.active = false;
+        resetDragX();
+        return;
+      }
+      if (Math.abs(dx) > 8 && Math.abs(dx) >= Math.abs(dy)) {
+        d.axis = "x";
+        d.moved = true;
+        if (d.pointerId !== null) {
+          try {
+            event.currentTarget.setPointerCapture(d.pointerId);
+          } catch {
+            // Ignore capture errors on synthetic pointers
+          }
+        }
+      } else {
+        return;
+      }
+    }
+
+    if (d.axis !== "x") return;
+
+    d.lastX = event.clientX;
+    const stepThreshold = isMobile ? 52 : 68;
+
+    // Smooth continuous stepping if user drags across multiple hangers in one fluid sweep
+    if (Math.abs(dx) >= stepThreshold) {
       d.startX = event.clientX;
+      d.startTime = performance.now();
       stepPiece(dx < 0 ? 1 : -1);
+      dragX.set(0);
+    } else if (!reduced) {
+      // Subtle damped thumb-follow feedback before crossing the step threshold
+      dragX.set(dx * 0.42);
     }
   };
 
-  const onStagePointerUp = () => {
-    dragRef.current.active = false;
+  const finishDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d.active) return;
+
+    if (d.axis === "x") {
+      const dx = event.clientX - d.startX;
+      const elapsed = Math.max(1, performance.now() - d.startTime);
+      const velocity = Math.abs(dx) / elapsed; // px/ms
+      // Fast flick or medium swipe commits cleanly even below full drag threshold
+      if (Math.abs(dx) >= 28 || (Math.abs(dx) >= 16 && velocity > 0.35)) {
+        stepPiece(dx < 0 ? 1 : -1);
+      }
+    }
+
+    if (d.pointerId !== null && event.currentTarget.hasPointerCapture?.(d.pointerId)) {
+      try {
+        event.currentTarget.releasePointerCapture(d.pointerId);
+      } catch {
+        // Ignore release errors
+      }
+    }
+
+    d.active = false;
+    d.pointerId = null;
+    d.axis = "none";
+    resetDragX();
+
     window.setTimeout(() => {
       dragRef.current.moved = false;
-    }, 50);
+    }, 60);
   };
 
   const handleBookStyle = () => {
@@ -392,9 +566,8 @@ export function WardrobeRack({ images }: { images: WorkImage[] }) {
           }}
           onPointerDown={onStagePointerDown}
           onPointerMove={onStagePointerMove}
-          onPointerUp={onStagePointerUp}
-          onPointerCancel={onStagePointerUp}
-          data-cursor="drag"
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
           data-avoid-butterfly="true"
           className="relative mx-auto h-[340px] max-w-[1380px] cursor-grab touch-pan-y select-none px-4 active:cursor-grabbing sm:h-[385px] md:h-[420px] lg:h-[445px]"
         >
@@ -425,26 +598,42 @@ export function WardrobeRack({ images }: { images: WorkImage[] }) {
             </div>
           </div>
 
-          {/* 3D Perspective Hanging Garments Layer */}
-          <div
+          {/* 3D Perspective Hanging Garments Layer (GPU-composited drag follow) */}
+          <motion.div
             className="relative mx-auto h-full w-full"
-            style={{ perspective: "1500px", transformStyle: "preserve-3d" }}
+            style={{
+              x: dragX,
+              perspective: isMobile ? "1100px" : "1500px",
+            }}
           >
             {visiblePieces.map((piece, idx) => {
               const offset = idx - safeActiveIndex;
               const abs = Math.abs(offset);
               const isActive = offset === 0;
 
-              // Hide garments far beyond the rail ends to keep rack density crisp
-              if (abs > 5) return null;
+              // Tighter render window on phones keeps GPU memory low and eliminates mobile stutter
+              const maxWindow = isMobile ? 2 : 5;
+              if (abs > maxWindow) return null;
 
               // Spacing geometry: wide showcase breathing room around active center piece, tighter along flanking rail
               const sign = Math.sign(offset);
-              const xOffset = isActive ? 0 : sign * (158 + (abs - 1) * 74);
-              const rotateY = isActive ? (flippedOnRack ? 180 : 0) : sign * -56;
-              const scale = isActive ? 1.16 : Math.max(0.76, 0.88 - (abs - 1) * 0.025);
+              const xOffset = isActive
+                ? 0
+                : isMobile
+                  ? sign * (132 + (abs - 1) * 90)
+                  : sign * (158 + (abs - 1) * 74);
+              const rotateY = isActive ? 0 : sign * (isMobile ? -38 : -56);
+              const scale = isActive
+                ? isMobile
+                  ? 1.12
+                  : 1.16
+                : Math.max(0.76, 0.88 - (abs - 1) * 0.025);
               const zIndex = 30 - abs;
-              const opacity = isActive ? 1 : Math.max(0.68, 0.94 - (abs - 1) * 0.06);
+              const opacity = isActive
+                ? 1
+                : isMobile && abs > 1
+                  ? 0
+                  : Math.max(0.58, 0.88 - (abs - 1) * 0.08);
 
               const showBackImage = isActive && flippedOnRack && Boolean(piece.backSrc);
               const imgSrc = showBackImage ? (piece.backSrc ?? piece.frontSrc) : piece.frontSrc;
@@ -459,7 +648,6 @@ export function WardrobeRack({ images }: { images: WorkImage[] }) {
                       : `Select ${piece.title} ${piece.italic}`
                   }
                   aria-pressed={isActive}
-                  data-cursor={isActive ? "view" : undefined}
                   onClick={() => {
                     if (dragRef.current.moved) return;
                     if (isActive) {
@@ -471,13 +659,12 @@ export function WardrobeRack({ images }: { images: WorkImage[] }) {
                   initial={false}
                   animate={{
                     x: xOffset,
-                    rotateY: isActive ? 0 : rotateY,
+                    rotateY,
                     scale,
                     opacity,
-                    zIndex,
                   }}
                   whileHover={
-                    reduced
+                    reduced || isMobile
                       ? undefined
                       : isActive
                         ? { scale: 1.2, y: -3 }
@@ -492,20 +679,19 @@ export function WardrobeRack({ images }: { images: WorkImage[] }) {
                       ? { duration: 0.05 }
                       : {
                           type: "spring",
-                          stiffness: 185,
-                          damping: 24,
-                          mass: 0.9,
+                          stiffness: 230,
+                          damping: 28,
+                          mass: 0.78,
                         }
                   }
                   style={{
                     transformOrigin: "50% 4%",
-                    transformStyle: "preserve-3d",
                     zIndex,
+                    willChange: abs <= 2 ? "transform, opacity" : "auto",
                   }}
                   className={cx(
                     "group absolute top-[24px] left-1/2 -ml-[128px] w-[256px] cursor-pointer focus-visible:outline-2 focus-visible:outline-cocoa sm:-ml-[145px] sm:w-[290px] md:top-[26px] md:-ml-[165px] md:w-[330px] lg:-ml-[180px] lg:w-[360px]",
-                    // Show immediate neighbors on mobile and full flanking rail on md+
-                    abs > 1 ? "hidden md:block" : "block",
+                    isMobile && abs > 1 ? "pointer-events-none" : "pointer-events-auto",
                   )}
                 >
                   <div className="relative aspect-square w-full">
@@ -513,21 +699,17 @@ export function WardrobeRack({ images }: { images: WorkImage[] }) {
                       src={imgSrc}
                       alt={showBackImage ? (piece.backAlt ?? piece.frontAlt) : piece.frontAlt}
                       fill
-                      sizes="(min-width: 1024px) 390px, 300px"
+                      sizes="(min-width: 1024px) 390px, 280px"
                       draggable={false}
+                      decoding="async"
                       priority={abs <= 2}
-                      className={cx(
-                        "object-contain object-top transition-[filter] duration-500",
-                        isActive
-                          ? "grayscale-0 contrast-[1.03]"
-                          : "grayscale-[0.45] group-hover:grayscale-0",
-                      )}
+                      className="object-contain object-top"
                     />
                   </div>
                 </motion.button>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </div>
 
@@ -726,32 +908,44 @@ export function WardrobeRack({ images }: { images: WorkImage[] }) {
                     animate={{
                       opacity: 1,
                       scale: 1,
-                      rotateX: reduced ? 0 : tilt.rx,
-                      rotateY: reduced ? 0 : tilt.ry,
+                      rotateY: 0,
                     }}
                     transition={
                       reduced
                         ? { duration: 0.05 }
-                        : { type: "spring", stiffness: 180, damping: 22 }
+                        : { type: "spring", stiffness: 210, damping: 24, mass: 0.8 }
                     }
-                    onPointerMove={(e) => {
-                      if (reduced) return;
-                      const rect = e.currentTarget.getBoundingClientRect();
-                      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-                      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-                      setTilt({ rx: -ny * 10, ry: nx * 14 });
-                    }}
-                    onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
                     style={{ perspective: "1200px" }}
                     className="relative mx-auto aspect-square w-full max-w-[440px]"
                   >
-                    <Image
-                      src={inspectBack && activePiece.backSrc ? activePiece.backSrc : activePiece.frontSrc}
-                      alt={inspectBack && activePiece.backAlt ? activePiece.backAlt : activePiece.frontAlt}
-                      fill
-                      sizes="(min-width: 1024px) 440px, 85vw"
-                      className="object-contain"
-                    />
+                    <motion.div
+                      onPointerMove={(e) => {
+                        if (reduced || e.pointerType !== "mouse") return;
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+                        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+                        tiltRxRaw.set(-ny * 10);
+                        tiltRyRaw.set(nx * 14);
+                      }}
+                      onPointerLeave={() => {
+                        tiltRxRaw.set(0);
+                        tiltRyRaw.set(0);
+                      }}
+                      style={{
+                        rotateX: reduced ? 0 : tiltRx,
+                        rotateY: reduced ? 0 : tiltRy,
+                      }}
+                      className="relative h-full w-full"
+                    >
+                      <Image
+                        src={inspectBack && activePiece.backSrc ? activePiece.backSrc : activePiece.frontSrc}
+                        alt={inspectBack && activePiece.backAlt ? activePiece.backAlt : activePiece.frontAlt}
+                        fill
+                        sizes="(min-width: 1024px) 440px, 85vw"
+                        decoding="async"
+                        className="object-contain"
+                      />
+                    </motion.div>
                   </motion.div>
 
                   <button

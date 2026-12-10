@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { site } from "@/content/site";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { CookieSettingsButton } from "@/components/ui/CookieConsent";
 
 export function Footer() {
   return (
@@ -38,12 +39,15 @@ export function Footer() {
           </ul>
         </address>
         <div className="flex flex-col justify-between pr-16 md:col-span-8 lg:col-span-3">
-          <Link
-            href="/privacy"
-            className="label text-[var(--footer-muted)] transition-colors hover:text-[var(--footer-fg)]"
-          >
-            Privacy
-          </Link>
+          <div className="flex flex-col items-start gap-2.5">
+            <Link
+              href="/privacy"
+              className="label text-[var(--footer-muted)] transition-colors hover:text-[var(--footer-fg)]"
+            >
+              Privacy
+            </Link>
+            <CookieSettingsButton />
+          </div>
           <p className="label mt-8 text-[var(--footer-muted)]">Copyright © 2026 Cocoa Comes Home</p>
         </div>
       </div>
